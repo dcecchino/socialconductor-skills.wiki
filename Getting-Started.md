@@ -1,6 +1,6 @@
 # Getting Started
 
-This page walks you through signing up, getting your API keys, and connecting your first platform.
+This page walks you through signing up, installing the skill, and connecting your first platform.
 
 ---
 
@@ -40,61 +40,70 @@ You need an active **YouTube channel** created at [youtube.com](https://youtube.
 ### TikTok
 > ✅ **Any standard creator account works.**
 
-No business account or special setup required. Your account just needs to be active and able to post/comment.
+No business account or special setup required.
 
 ---
 
-## Step 3 — Get Your API Keys
+## Step 3 — Install the Skill
 
-Your SocialConductor API keys are generated from each platform's dashboard — they are **not** your Meta, Google, or TikTok passwords.
-
-1. Log in to the dashboard for each platform you want to use
-2. Go to **Account Settings → API Keys**
-3. Copy your key for that platform
-
-You only need keys for the platforms you plan to use.
-
----
-
-## Step 4 — Set Environment Variables
-
-Set your keys as environment variables so Claude Code or OpenClaw can authenticate:
-
-```bash
-export SC_FB_API_KEY=your_facebook_key       # Facebook / Instagram
-export SC_YT_API_KEY=your_youtube_key        # YouTube
-export SC_TIKTOK_API_KEY=your_tiktok_key     # TikTok
+**Claude Code:**
+```
+/plugin marketplace add dcecchino/socialconductor-skills
+/plugin install socialconductor-plugin@socialconductor-skills
 ```
 
-To make these permanent, add them to your `~/.zshrc` or `~/.bashrc`.
+**OpenClaw / ClawHub:**
+```bash
+clawhub install socialconductor-skill
+```
+
+See [Installation](Installation) for full details.
 
 ---
 
-## Step 5 — Connect Your Accounts
+## Step 4 — Connect Your Accounts
 
-Run the connect command for each platform. This triggers an OAuth flow that links your social account to SocialConductor.
+Run the connect command for each platform. This does two things automatically:
+1. **Issues your API key** — SocialConductor generates a unique Bearer token and OpenClaw stores it locally
+2. **Sends you an OAuth link** — opens in your browser to authorize your social account
 
-**Facebook / Instagram:**
+You never need to copy or paste an API key manually. It's all handled by the connect flow.
+
+### Facebook / Instagram
 ```
 connect my facebook page
 ```
-OpenClaw sends you a browser link. Open it, log in with Facebook (~30 seconds), close the tab.
+OpenClaw registers you, generates your API key, and sends a browser link. Open it, log in with Facebook (~30 seconds), close the tab.
 
-> **Important:** You must also accept the SocialConductor Terms of Service at **https://podium.socialconductor.ai/terms** before the bot can post live replies. Until then it runs in simulation mode.
+> **Important:** Accept the SocialConductor Terms of Service at **https://podium.socialconductor.ai/terms** before the bot can post live replies. Until then it runs in simulation mode and you'll see a `terms_required` reminder.
 
-**YouTube:**
+### YouTube
 ```
 connect my youtube channel
 ```
-OpenClaw sends you a browser link. Open it, sign in with Google (30 seconds), close the tab.
+OpenClaw registers you and sends a browser link. Open it, sign in with Google (30 seconds), close the tab.
 
-**TikTok:**
+### TikTok
 ```
 connect my tiktok account
 ```
 OpenClaw sends you a browser link. Open it, scan the TikTok QR code with your phone, close the tab.
 
-> **TikTok note:** The QR link expires in 15 minutes. Open it promptly.
+> **TikTok note:** The QR link expires in **15 minutes**. Open it promptly.
+
+---
+
+## How API Keys Work
+
+SocialConductor API keys are issued automatically by the `connect` command — you never fetch them from a settings page.
+
+When you run `connect`:
+1. OpenClaw sends your anonymous `openclaw_user_id` to `POST /api/openclaw/register`
+2. SocialConductor generates a `secrets.token_urlsafe(32)` key, hashes it with SHA-256, and stores only the hash
+3. The plaintext key is returned once and stored locally by OpenClaw
+4. Every subsequent API call sends it as `Authorization: Bearer <key>`
+
+> **"Save this key — it will not be shown again."** This is why the connect flow handles it — if you lose it, re-run `connect` to get a new one.
 
 ---
 
@@ -103,7 +112,7 @@ OpenClaw sends you a browser link. Open it, scan the TikTok QR code with your ph
 New accounts get a **7-day free trial** with up to **30 AI replies per day** per platform.
 
 After the trial:
-- Facebook / Instagram: [podium.socialconductor.ai/upgrade](https://podium.socialconductor.ai/upgrade)
+- Facebook: [podium.socialconductor.ai/upgrade](https://podium.socialconductor.ai/upgrade)
 - YouTube: [studio.socialconductor.ai/upgrade](https://studio.socialconductor.ai/upgrade)
 - TikTok: [violin.socialconductor.ai/upgrade](https://violin.socialconductor.ai/upgrade)
 
@@ -111,7 +120,6 @@ After the trial:
 
 ## Next Steps
 
-- [Installation](Installation) — Install the Claude Code plugin or OpenClaw skill
 - [Bot Control](Bot-Control) — Pause, resume, check status
 - [Facebook & Instagram](Facebook-Instagram) — Full FB/IG command reference
 - [YouTube](YouTube) — Full YouTube command reference
